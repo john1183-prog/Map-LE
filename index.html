@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Akasha Lens</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="bg-obsidian text-white overflow-hidden">
+    <div id="viewport" class="w-screen h-screen relative">
+      <!-- Infinite Canvas -->
+      <div id="canvas-root" class="w-full h-full transform-gpu">
+        <div
+          id="welcome-island"
+          class="island absolute hover-breathe"
+          style="top: 45%; left: 45%"
+        >
+          <div class="flex items-center gap-3 mb-4">
+            <div
+              class="w-8 h-8 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-400 text-lg"
+            >
+              ⬡
+            </div>
+            <h2 class="text-base font-semibold text-violet-300 tracking-wide">
+              Welcome to the Nexus
+            </h2>
+          </div>
+          <p class="text-sm text-gray-400 leading-relaxed mb-4">
+            Drop a PDF on the canvas or click
+            <strong class="text-white">Upload</strong> to begin. Your knowledge
+            will materialize here.
+          </p>
+          <div class="flex gap-2">
+            <span
+              class="text-xs px-2 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
+              >Pan: drag</span
+            >
+            <span
+              class="text-xs px-2 py-1 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20"
+              >Zoom: scroll</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP NAV -->
+      <nav
+        class="absolute top-5 left-1/2 -translate-x-1/2 glass-panel px-6 py-2.5 rounded-full flex items-center gap-5 z-50"
+      >
+        <div class="font-bold tracking-[0.2em] text-sm text-violet-400">
+          AKASHA
+        </div>
+        <div class="w-px h-4 bg-white/10"></div>
+        <button id="btn-upload" class="nav-btn text-gray-300 hover:text-white">
+          ↑ Upload
+        </button>
+        <button
+          id="btn-podcast"
+          class="nav-btn text-gray-300 hover:text-cyan-400"
+        >
+          ▶ <span id="podcast-label">Overview</span>
+        </button>
+        <button id="btn-oracle" class="nav-btn text-gold hover:text-yellow-300">
+          ◈ Oracle
+        </button>
+        <button
+          id="btn-chat"
+          class="nav-btn text-gray-300 hover:text-violet-400"
+        >
+          ⌂ Chat
+        </button>
+      </nav>
+
+      <!-- UPLOAD MODAL -->
+      <div
+        id="upload-modal"
+        class="hidden fixed inset-0 z-[200] flex items-center justify-center"
+      >
+        <div
+          class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          id="modal-backdrop"
+        ></div>
+        <div
+          class="relative glass-panel rounded-2xl p-8 w-full max-w-md mx-4 z-10"
+        >
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-white">Add Material</h3>
+            <button
+              id="modal-close"
+              class="text-gray-500 hover:text-white text-xl leading-none"
+            >
+              &#x2715;
+            </button>
+          </div>
+          <div
+            id="drop-zone"
+            class="border-2 border-dashed border-white/10 rounded-xl p-8 text-center transition-all duration-300 cursor-pointer hover:border-violet-500/50 hover:bg-violet-500/5"
+          >
+            <div class="text-4xl mb-3">📄</div>
+            <p class="text-sm text-gray-300 mb-1">
+              Drag &amp; drop your PDF here
+            </p>
+            <p class="text-xs text-gray-500">or click to browse</p>
+            <input
+              type="file"
+              id="file-input"
+              accept=".pdf,audio/*"
+              class="hidden"
+              multiple
+            />
+          </div>
+          <div id="upload-progress" class="hidden mt-4">
+            <div class="flex justify-between text-xs text-gray-400 mb-2">
+              <span id="progress-label">Extracting text...</span>
+              <span id="progress-pct">0%</span>
+            </div>
+            <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
+              <div
+                id="progress-bar"
+                class="h-full bg-gradient-to-r from-violet-500 to-cyan-500 rounded-full transition-all duration-300"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-3">
+            <input
+              type="checkbox"
+              id="is-past-q"
+              class="w-4 h-4 accent-violet-500"
+            />
+            <label for="is-past-q" class="text-sm text-gray-400"
+              >Mark as Past Question paper</label
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT DRAWER -->
+      <div
+        id="chat-drawer"
+        class="fixed top-0 right-0 h-full w-80 glass-panel border-l border-white/5 z-[100] transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+      >
+        <div
+          class="flex items-center justify-between p-5 border-b border-white/5"
+        >
+          <div>
+            <h3 class="text-sm font-semibold text-white">Chat with Notes</h3>
+            <p id="chat-context-label" class="text-xs text-gray-500 mt-0.5">
+              No material selected
+            </p>
+          </div>
+          <button
+            id="chat-close"
+            class="text-gray-500 hover:text-white text-lg leading-none"
+          >
+            &#x2715;
+          </button>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+          <div class="chat-msg assistant">
+            <p class="text-sm text-gray-300">
+              Upload a material and I'll answer any questions about it. Ask me
+              to explain concepts, summarize sections, or predict likely exam
+              questions.
+            </p>
+          </div>
+        </div>
+        <div class="p-4 border-t border-white/5">
+          <div class="flex gap-2">
+            <input
+              id="chat-input"
+              type="text"
+              placeholder="Ask anything..."
+              class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-colors"
+            />
+            <button
+              id="chat-send"
+              class="px-4 py-2.5 bg-violet-600 hover:bg-violet-500 rounded-xl text-sm font-medium transition-colors"
+            >
+              &#x2191;
+            </button>
+          </div>
+          <p class="text-xs text-gray-600 mt-2 text-center">
+            Powered by Gemini 1.5 Pro
+          </p>
+        </div>
+      </div>
+
+      <!-- TOAST CONTAINER -->
+      <div
+        id="toast-container"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[300] flex flex-col gap-2 items-center pointer-events-none"
+      ></div>
+
+      <!-- ORACLE STATUS BADGE -->
+      <div
+        id="oracle-badge"
+        class="hidden fixed bottom-6 right-6 glass-panel px-4 py-2.5 rounded-xl z-50 items-center gap-2"
+      >
+        <div class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></div>
+        <span class="text-xs text-yellow-300 font-medium"
+          >Oracle Active — <span id="oracle-count">0</span> focus zones
+          lit</span
+        >
+        <button
+          id="oracle-reset"
+          class="text-xs text-gray-500 hover:text-white ml-1"
+        >
+          &#x2715;
+        </button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@layer base {
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; }
+}
+
+:root {
+  --color-obsidian: #0a0a0b;
+  --glass-bg:       rgba(255, 255, 255, 0.04);
+  --glass-border:   rgba(255, 255, 255, 0.07);
+}
+
+/* ── Utilities ─────────────────────────────────────────────────── */
+.bg-obsidian  { background-color: var(--color-obsidian); }
+.text-gold    { color: #ffc107; }
+
+/* ── Glass panel ───────────────────────────────────────────────── */
+.glass-panel {
+  background:              var(--glass-bg);
+  backdrop-filter:         blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border:                  1px solid var(--glass-border);
+  box-shadow:              0 4px 32px rgba(0, 0, 0, 0.25);
+}
+
+/* ── Viewport breathe ──────────────────────────────────────────── */
+#viewport {
+  background: radial-gradient(ellipse at 50% 40%, #1a1a2e 0%, var(--color-obsidian) 70%);
+  animation:  breathe 22s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,100% { filter: hue-rotate(0deg) brightness(1);   }
+  50%      { filter: hue-rotate(6deg) brightness(1.04); }
+}
+
+/* ── Nav buttons ───────────────────────────────────────────────── */
+.nav-btn {
+  font-size:      0.8rem;
+  font-weight:    500;
+  letter-spacing: 0.03em;
+  transition:     color 0.2s, transform 0.15s;
+  cursor:         pointer;
+  background:     none;
+  border:         none;
+  padding:        0;
+  color:          inherit;
+}
+.nav-btn:hover { transform: translateY(-1px); }
+
+/* ── Knowledge Islands ─────────────────────────────────────────── */
+.island {
+  min-width:       260px;
+  max-width:       320px;
+  padding:         1.25rem;
+  border-radius:   1.25rem;
+  background:      rgba(255,255,255,0.03);
+  backdrop-filter: blur(10px);
+  border:          1px solid rgba(255,255,255,0.06);
+  color:           white;
+  transition:      opacity 0.7s ease, border-color 0.4s, box-shadow 0.4s;
+}
+
+/* ── Breathe hover ─────────────────────────────────────────────── */
+.hover-breathe {
+  will-change: transform;
+  transition:  transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.7s ease;
+}
+.hover-breathe:hover { transform: scale(1.025) translateY(-3px); }
+
+/* ── Island action buttons ─────────────────────────────────────── */
+.island-btn {
+  background:    rgba(255,255,255,0.04);
+  border:        1px solid rgba(255,255,255,0.08);
+  border-radius: 999px;
+  padding:       0.2rem 0.65rem;
+  font-size:     0.72rem;
+  cursor:        pointer;
+  transition:    background 0.2s, transform 0.15s;
+}
+.island-btn:hover { background: rgba(255,255,255,0.08); transform: scale(1.05); }
+
+/* ── Skeleton shimmer ──────────────────────────────────────────── */
+.skeleton-shimmer {
+  position:   relative;
+  overflow:   hidden;
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+}
+.skeleton-shimmer::after {
+  content:    '';
+  position:   absolute;
+  inset:      0;
+  transform:  translateX(-100%);
+  background: linear-gradient(90deg,
+    rgba(255,255,255,0)    0%,
+    rgba(255,255,255,0.06) 40%,
+    rgba(255,255,255,0.12) 60%,
+    rgba(255,255,255,0)    100%
+  );
+  animation: shimmer 1.8s infinite;
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+/* ── Chat messages ─────────────────────────────────────────────── */
+.chat-msg {
+  max-width:     92%;
+  padding:       0.65rem 0.9rem;
+  border-radius: 0.85rem;
+  font-size:     0.85rem;
+  line-height:   1.5;
+}
+.chat-msg.user {
+  background:  rgba(124,77,255,0.18);
+  border:      1px solid rgba(124,77,255,0.25);
+  margin-left: auto;
+  color:       #e0d4ff;
+}
+.chat-msg.assistant {
+  background: rgba(255,255,255,0.04);
+  border:     1px solid rgba(255,255,255,0.07);
+  color:      #d1d5db;
+}
+.chat-msg.thinking { opacity: 0.55; animation: pulse 1.2s ease-in-out infinite; }
+.chat-msg.error p { color: #f87171; }
+
+@keyframes pulse {
+  0%,100% { opacity: 0.55; }
+  50%      { opacity: 0.9; }
+}
+
+/* ── Mindmap SVG override (dark theme) ────────────────────────── */
+.mindmap-container svg {
+  max-width:  100%;
+  height:     auto;
+  border-radius: 8px;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────── */
+#chat-messages::-webkit-scrollbar        { width: 4px; }
+#chat-messages::-webkit-scrollbar-track  { background: transparent; }
+#chat-messages::-webkit-scrollbar-thumb  { background: rgba(255,255,255,0.1); border-radius: 2px; }
